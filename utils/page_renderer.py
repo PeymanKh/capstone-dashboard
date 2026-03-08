@@ -22,6 +22,7 @@ from utils.plotly_factory import (
     create_ev_growth_figure,
     create_ev_share_figure,
     create_placeholder_figure,
+    create_power_by_current_box,
     create_socket_current_type_pie,
     create_station_type_map,
     create_top_brands_figure,
@@ -93,6 +94,8 @@ def _build_figure(visualization: dict):
             Path(visualization["stations_file"]),
             Path(visualization["merged_file"]),
         )
+    if kind == "power_by_current_box":
+        return create_power_by_current_box(Path(visualization["data_file"]))
     return create_placeholder_figure(
         title=visualization["chart_title"],
         subtitle=visualization["chart_subtitle"],

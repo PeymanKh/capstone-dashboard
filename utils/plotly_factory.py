@@ -16,6 +16,7 @@ TEXT_MUTED = "rgba(232, 239, 247, 0.68)"
 ACCENT = "#5eead4"
 ACCENT_ALT = "#7dd3fc"
 PIE_COLORS = ["#5eead4", "#7dd3fc", "#34d399", "#38bdf8", "#94a3b8"]
+BOX_COLORS = ["#7dd3fc", "#5eead4", "#34d399", "#38bdf8"]
 
 
 def apply_base_layout(fig: go.Figure, title: str | None = None) -> go.Figure:
@@ -186,7 +187,6 @@ def create_socket_current_type_pie(csv_path: str | Path) -> go.Figure:
         values="socket_count",
         title="Socket Distribution by Current Type",
         color_discrete_sequence=PIE_COLORS,
-        hole=0.18,
     )
 
     fig.update_traces(
@@ -232,9 +232,28 @@ def create_station_type_map(stations_csv_path: str | Path, merged_csv_path: str 
         zoom=9,
         center={"lat": 41.05, "lon": 28.98},
         title="Locations of EV Charging Stations by Charging Type (AC vs DC)",
-        color_discrete_map={"AC": ACCENT_ALT, "DC": ACCENT,},
+        color_discrete_map={"AC": ACCENT_ALT, "DC": ACCENT},
         map_style="carto-darkmatter",
     )
 
     fig.update_layout(height=500, margin={"l": 0, "r": 0, "t": 56, "b": 0})
+    return apply_base_layout(fig)
+
+
+def create_power_by_current_box(csv_path: str | Path) -> go.Figure:
+    ev_sockets_df = pd.read_csv(csv_path)
+    ev_sockets_df = ev_sockets_df.dropna(subset=["current_type", "power_kw"])
+
+    fig = px.box(
+        ev_sockets_df,
+        x="current_type",
+        y="power_kw",
+        title="Charging Power by Current Type",
+        labels={"current_type": "Current Type", "power_kw": "Charging Power (kW)"},
+        color="current_type",
+        color_discrete_sequence=BOX_COLORS,
+        points="outliers",
+    )
+
+    fig.update_layout(height=450, showlegend=False)
     return apply_base_layout(fig)

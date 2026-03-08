@@ -5,13 +5,13 @@ from __future__ import annotations
 import streamlit as st
 
 from components.layout import render_top_nav
-from utils.i18n import get_page_label, initialize_language
+from utils.i18n import DEFAULT_LANGUAGE, PAGE_LABELS, get_page_label, initialize_language
 from utils.page_renderer import render_page
 from utils.theme import configure_page, load_css
 
 
+configure_page(PAGE_LABELS[DEFAULT_LANGUAGE]["about"])
 initialize_language()
-configure_page(get_page_label("about"))
 load_css()
 
 

@@ -17,7 +17,8 @@ from components.ui import (
     render_text_panel,
     render_visualization_row,
 )
-from utils.page_content import PAGE_CONTENT
+from utils.i18n import ui_text
+from utils.page_content import get_page_content
 from utils.plotly_factory import (
     create_ev_growth_figure,
     create_ev_share_figure,
@@ -25,6 +26,10 @@ from utils.plotly_factory import (
     create_power_by_current_box,
     create_socket_current_type_pie,
     create_station_type_map,
+    create_traffic_hourly_figure,
+    create_traffic_hotspots_map,
+    create_traffic_monthly_figure,
+    create_traffic_weekday_figure,
     create_top_brands_figure,
 )
 
@@ -33,12 +38,12 @@ STAT_ACCENTS = ("teal", "blue", "emerald")
 
 
 def _render_about_page(page: dict) -> None:
-    render_text_panel(page["overview"]["title"], page["overview"]["body"], eyebrow="Dashboard Overview")
+    render_text_panel(page["overview"]["title"], page["overview"]["body"], eyebrow=ui_text("dashboard_overview"))
 
     render_section_title(
         title=page["data_description"]["title"],
         description=page["data_description"]["description"],
-        eyebrow="Dashboard Data Sources",
+        eyebrow=ui_text("dashboard_data_sources"),
     )
     source_columns = st.columns(3, gap="medium")
     for index, (column, source) in enumerate(zip(source_columns, page["data_description"]["sources"]), start=1):
@@ -48,7 +53,7 @@ def _render_about_page(page: dict) -> None:
     render_section_title(
         title=page["team"]["title"],
         description=page["team"]["description"],
-        eyebrow="People",
+        eyebrow=ui_text("people"),
     )
     member_columns = st.columns(4, gap="medium")
     for column, member in zip(member_columns, page["team"]["members"]):
@@ -96,6 +101,14 @@ def _build_figure(visualization: dict):
         )
     if kind == "power_by_current_box":
         return create_power_by_current_box(Path(visualization["data_file"]))
+    if kind == "traffic_hourly_volume":
+        return create_traffic_hourly_figure(Path(visualization["data_file"]))
+    if kind == "traffic_weekday_volume":
+        return create_traffic_weekday_figure(Path(visualization["data_file"]))
+    if kind == "traffic_monthly_volume":
+        return create_traffic_monthly_figure(Path(visualization["data_file"]))
+    if kind == "traffic_hotspots_map":
+        return create_traffic_hotspots_map(Path(visualization["data_file"]))
     return create_placeholder_figure(
         title=visualization["chart_title"],
         subtitle=visualization["chart_subtitle"],
@@ -133,16 +146,19 @@ def _render_analysis_page(page: dict) -> None:
                     description_title=visualization["description_title"],
                     description_body=visualization["description_body"],
                     data_hint=visualization.get("data_hint"),
+                    source_name=visualization.get("source_name"),
+                    source_url=visualization.get("source_url"),
                 )
             st.markdown('<div class="viz-row-spacing"></div>', unsafe_allow_html=True)
 
-    render_note_area(title=page["note"]["title"], copy=page["note"]["copy"])
+    if page.get("note"):
+        render_note_area(title=page["note"]["title"], copy=page["note"]["copy"])
 
 
 
 def render_page(page_key: str) -> None:
     """Render a complete page based on the registered content key."""
-    page = PAGE_CONTENT[page_key]
+    page = get_page_content(page_key)
 
     if page_key == "about":
         _render_about_page(page)

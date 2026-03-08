@@ -8,6 +8,8 @@ from typing import Iterable, Sequence
 import plotly.graph_objects as go
 import streamlit as st
 
+from utils.i18n import ui_text
+
 
 def render_page_header(title: str, subtitle: str, eyebrow: str, meta: Sequence[tuple[str, str]]) -> None:
     meta_html = "".join(
@@ -115,7 +117,7 @@ def render_source_card(index: int, title: str, source: str, url: str, descriptio
         <div class="source-card">
             <div class="source-index">0{index}</div>
             <div class="source-title">{title}</div>
-            <div class="source-meta">Source</div>
+            <div class="source-meta">{ui_text("source")}</div>
             <div class="source-link"><a href="{url}" target="_blank">{source}</a></div>
             <div class="source-description">{description}</div>
         </div>
@@ -144,8 +146,22 @@ def render_person_card(name: str, role: str, split_name: bool = False) -> None:
     )
 
 
-def render_visualization_description(title: str, body: str, data_hint: str | None = None) -> None:
-    hint_html = f'<div class="viz-data-hint">{data_hint}</div>' if data_hint else ""
+def render_visualization_description(
+    title: str,
+    body: str,
+    data_hint: str | None = None,
+    source_name: str | None = None,
+    source_url: str | None = None,
+) -> None:
+    if source_name and source_url:
+        hint_html = (
+            '<div class="viz-data-hint">'
+            f'<div class="viz-data-source-label">{ui_text("source")}</div>'
+            f'<div class="viz-data-source-link"><a href="{source_url}" target="_blank">{source_name}</a></div>'
+            "</div>"
+        )
+    else:
+        hint_html = f'<div class="viz-data-hint">{data_hint}</div>' if data_hint else ""
     st.markdown(
         f"""
         <div class="viz-description-card">
@@ -163,12 +179,20 @@ def render_visualization_row(
     description_title: str,
     description_body: str,
     data_hint: str | None = None,
+    source_name: str | None = None,
+    source_url: str | None = None,
 ) -> None:
     chart_col, description_col = st.columns([1.55, 1], gap="large", vertical_alignment="center")
     with chart_col:
         st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False}, theme=None)
     with description_col:
-        render_visualization_description(description_title, description_body, data_hint=data_hint)
+        render_visualization_description(
+            description_title,
+            description_body,
+            data_hint=data_hint,
+            source_name=source_name,
+            source_url=source_url,
+        )
 
 
 def render_full_width_visualization(figure: go.Figure) -> None:

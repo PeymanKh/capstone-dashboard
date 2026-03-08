@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Iterable, Sequence
 
+import plotly.graph_objects as go
 import streamlit as st
 
 
@@ -42,9 +43,10 @@ def render_section_title(title: str, description: str, eyebrow: str = "Section")
 
 
 @contextmanager
-def glass_card() -> Iterable[None]:
+def glass_card(class_name: str = "") -> Iterable[None]:
     """Context manager for a glass-style card container."""
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    classes = f"glass-card {class_name}".strip()
+    st.markdown(f'<div class="{classes}">', unsafe_allow_html=True)
     try:
         yield
     finally:
@@ -135,6 +137,42 @@ def render_person_card(name: str, role: str, split_name: bool = False) -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_visualization_description(title: str, body: str, bullets: Sequence[str] | None = None, data_hint: str | None = None) -> None:
+    """Render the descriptive text panel next to a Plotly chart."""
+    bullets_html = ""
+    if bullets:
+        bullets_html = '<ul class="viz-description-list">' + "".join(f"<li>{item}</li>" for item in bullets) + "</ul>"
+    hint_html = f'<div class="viz-data-hint">{data_hint}</div>' if data_hint else ""
+    st.markdown(
+        f"""
+        <div class="viz-description-card">
+            <div class="viz-description-title">{title}</div>
+            <div class="viz-description-copy">{body}</div>
+            {bullets_html}
+            {hint_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_visualization_row(
+    figure: go.Figure,
+    description_title: str,
+    description_body: str,
+    bullets: Sequence[str] | None = None,
+    data_hint: str | None = None,
+) -> None:
+    """Render a chart on the left and descriptive content on the right."""
+    chart_col, description_col = st.columns([1.55, 1], gap="large")
+    with chart_col:
+        with glass_card("viz-card"):
+            st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False}, theme=None)
+    with description_col:
+        with glass_card("viz-copy-card"):
+            render_visualization_description(description_title, description_body, bullets=bullets, data_hint=data_hint)
 
 
 def render_note_area(title: str, copy: str) -> None:

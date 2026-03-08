@@ -19,9 +19,8 @@ def about_page() -> None:
 
 pages = [
     st.Page(about_page, title="About", default=True),
-    st.Page("pages/1_EV_Adoption_Analysis.py", title="EV Adoption Analysis"),
-    st.Page("pages/2_EV_Infrastructure_Analysis.py", title="EV Infrastructure Analysis"),
-    st.Page("pages/3_Traffic_Analysis.py", title="Traffic Analysis"),
+    st.Page("pages/1_EV_Adoption_Analysis.py", title="EV Data Analysis"),
+    st.Page("pages/3_Traffic_Analysis.py", title="Traffic Data Analysis"),
 ]
 
 navigation = st.navigation(pages=pages, position="hidden")

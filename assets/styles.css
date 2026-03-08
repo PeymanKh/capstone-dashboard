@@ -505,3 +505,49 @@ p {
 .people-row-spacing {
   height: 1.25rem;
 }
+
+
+.viz-card {
+  padding: 0.85rem 0.85rem 0.3rem;
+}
+
+.viz-copy-card {
+  min-height: 100%;
+}
+
+.viz-description-card {
+  min-height: 100%;
+}
+
+.viz-description-title {
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin-bottom: 0.7rem;
+}
+
+.viz-description-copy {
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.viz-description-list {
+  margin: 1rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.viz-data-hint {
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.viz-row-spacing {
+  height: 1.1rem;
+}

@@ -7,15 +7,15 @@ from collections.abc import Sequence
 import streamlit as st
 
 
-def render_sidebar(pages: Sequence[st.Page], current_page: st.Page | None = None) -> None:
-    """Render sidebar navigation only."""
+def render_top_nav(pages: Sequence[st.Page], current_page: st.Page | None = None) -> None:
+    """Render the top navigation tabs."""
     current_title = getattr(current_page, "title", None)
 
-    with st.sidebar:
-        st.markdown('<div class="sidebar-shell">', unsafe_allow_html=True)
-        for index, page in enumerate(pages):
-            with st.container(key=f"sidebar-link-{index}"):
-                if page.title == current_title:
-                    st.markdown('<span class="sidebar-active-marker"></span>', unsafe_allow_html=True)
+    st.markdown('<div class="top-nav-shell">', unsafe_allow_html=True)
+    columns = st.columns(len(pages), gap="small")
+    for index, (column, page) in enumerate(zip(columns, pages)):
+        state = "active" if page.title == current_title else "inactive"
+        with column:
+            with st.container(key=f"top-nav-{state}-{index}"):
                 st.page_link(page, label=page.title, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)

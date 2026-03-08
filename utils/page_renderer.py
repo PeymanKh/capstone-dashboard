@@ -1,4 +1,4 @@
-"""Shared page renderer for the dashboard skeleton."""
+"""Shared page renderer for the dashboard."""
 
 from __future__ import annotations
 
@@ -72,8 +72,7 @@ def _render_section(layout: str, items: list[dict]) -> None:
     raise ValueError(f"Unsupported section layout: {layout}")
 
 
-def _render_home_page(page: dict) -> None:
-
+def _render_about_page(page: dict) -> None:
     render_text_panel(page["overview"]["title"], page["overview"]["body"], eyebrow="Dashboard Overview")
 
     render_section_title(
@@ -104,12 +103,26 @@ def _render_home_page(page: dict) -> None:
             render_person_card(professor["name"], professor["role"])
 
 
+def _render_empty_page(page: dict) -> None:
+    render_page_header(
+        title=page["title"],
+        subtitle=page["subtitle"],
+        eyebrow=page["eyebrow"],
+        meta=(("Status", "Not built yet"),),
+    )
+    render_text_panel(page["empty_state"]["title"], page["empty_state"]["copy"], eyebrow="Workspace Status")
+
+
 def render_page(page_key: str) -> None:
     """Render a complete page based on the registered content key."""
     page = PAGE_CONTENT[page_key]
 
-    if page_key == "home":
-        _render_home_page(page)
+    if page_key == "about":
+        _render_about_page(page)
+        return
+
+    if "empty_state" in page:
+        _render_empty_page(page)
         return
 
     render_page_header(
